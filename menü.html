@@ -219,7 +219,7 @@
                     <textarea id="f-desc" placeholder="Açıklama" class="input-dark h-24 resize-none"></textarea>
                     
                     <div class="flex flex-col gap-2">
-                        <button id="btn-save-item" class="w-full bg-amber-500 text-black font-black p-4 rounded-xl shadow-lg active:scale-95 transition-all">KAYDET</button>
+                        <button id="btn-save-item" class="w-full bg-amber-500 text-black font-black p-4 rounded-xl shadow-lg active:scale-95 transition-all">ÜRÜNÜ KAYDET</button>
                         <button id="btn-cancel-item" onclick="resetItemForm()" class="hidden w-full bg-white/10 text-white p-3 rounded-xl">İPTAL</button>
                     </div>
                 </div>
@@ -228,7 +228,7 @@
         </section>
     </main>
 
-    <!-- FOOTER (GİZLİ GİRİŞ) -->
+    <!-- FOOTER (GİZLİ GİRİŞ - 10 TIKLAMA) -->
     <footer class="py-16 text-center">
         <button id="secret-trigger" class="text-[10px] text-slate-800 uppercase tracking-[0.8em] font-bold select-none outline-none">
             ESTABLISHED 2024
@@ -237,12 +237,12 @@
 
     <!-- PIN MODAL -->
     <div id="pin-modal" class="fixed inset-0 z-[100] bg-black/98 backdrop-blur-2xl hidden items-center justify-center p-8">
-        <div class="bg-slate-900 border border-white/10 p-10 rounded-[2.5rem] w-full max-w-sm text-center">
-            <h3 class="text-2xl font-bold mb-8 font-serif text-white italic">Kimlik Doğrulama</h3>
-            <input id="pin-input" type="password" inputmode="numeric" placeholder="••••" class="w-full bg-black border border-white/10 rounded-3xl p-6 text-center text-4xl tracking-[0.6em] outline-none text-amber-500 focus:border-amber-500 mb-8">
+        <div class="bg-slate-900 border border-white/10 p-10 rounded-[2.5rem] w-full max-w-sm text-center shadow-2xl">
+            <h3 class="text-2xl font-bold mb-8 font-serif text-white italic tracking-wide">Yönetici</h3>
+            <input id="pin-input" type="password" inputmode="numeric" placeholder="••••" class="w-full bg-black border border-white/10 rounded-3xl p-6 text-center text-4xl tracking-[0.6em] outline-none text-amber-500 focus:border-amber-500 mb-8 shadow-inner">
             <div class="flex gap-4">
                 <button onclick="toggleModal('pin-modal', false)" class="flex-1 py-4 text-xs text-slate-500 font-bold uppercase tracking-widest">KAPAT</button>
-                <button id="btn-login" class="flex-1 bg-amber-500 text-black font-bold py-4 rounded-2xl active:scale-90 transition-all shadow-lg shadow-amber-500/20">GİRİŞ</button>
+                <button id="btn-login" class="flex-1 bg-amber-500 text-black font-bold py-4 rounded-2xl active:scale-95 transition-all shadow-lg shadow-amber-500/20">GİRİŞ</button>
             </div>
         </div>
     </div>
@@ -252,6 +252,7 @@
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc, updateDoc, serverTimestamp, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
+        // DOĞRUDAN SENİN AYARLARIN
         const firebaseConfig = {
             apiKey: "AIzaSyA9zGSiGyQIVhQOwsXawsWL7Bn8fSp8ikQ",
             authDomain: "menu-c4cae.firebaseapp.com",
@@ -261,14 +262,14 @@
             appId: "1:655112903122:web:47b7782e0dd22d45ca900b"
         };
 
-        const dbAppId = "steak-fine-dynamic-final-v10";
+        const dbAppId = "steak-fine-production-v1"; 
         let db, auth, activeUser;
         let menuItems = [], categories = [];
         let isAdmin = false, activeCatId = null;
         let currentItemImg = null, currentCatImg = null;
         let editingItemId = null, editingCatId = null;
 
-        let basket = JSON.parse(localStorage.getItem('sf_basket_v10') || '{}');
+        let basket = JSON.parse(localStorage.getItem('sf_basket_prod') || '{}');
 
         const showToast = (msg) => {
             const t = document.getElementById('toast');
@@ -306,9 +307,10 @@
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
+                
                 const cred = await signInAnonymously(auth);
                 activeUser = cred.user;
-                document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]";
+                document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-green-500";
 
                 onSnapshot(collection(db, 'artifacts', dbAppId, 'public', 'data', 'categories'), (snap) => {
                     categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -343,10 +345,8 @@
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             const targetPage = document.getElementById(`page-${pageId}`);
             if (targetPage) targetPage.classList.add('active');
-            
             document.getElementById('header-title').innerText = title.toUpperCase();
             document.getElementById('btn-back').style.display = pageId === 'home' ? 'none' : 'block';
-            
             if (pageId === 'order') renderOrderPage();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -356,7 +356,7 @@
             if (grid) {
                 grid.innerHTML = categories.map(cat => `
                     <div onclick="openCategory('${cat.id}', '${cat.name}')" class="relative h-48 rounded-[2.2rem] overflow-hidden border border-white/5 active:scale-95 transition-all cursor-pointer shadow-xl group">
-                        <img src="${cat.img || 'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=600'}" class="w-full h-full object-cover opacity-60 transition-transform duration-700 group-hover:scale-110">
+                        <img src="${cat.img || 'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=600'}" class="w-full h-full object-cover opacity-60">
                         <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent flex flex-col justify-end p-8">
                             <h3 class="text-2xl font-bold font-serif italic text-white">${cat.name}</h3>
                             <div class="w-10 h-1 bg-amber-500 mt-2 rounded-full"></div>
@@ -389,7 +389,6 @@
 
         const renderAll = () => {
             if (document.getElementById('page-category').classList.contains('active')) renderCategoryDetail();
-            
             const list = document.getElementById('admin-item-list');
             if (list) {
                 list.innerHTML = menuItems.map(item => `
@@ -447,7 +446,7 @@
             showToast(`${item.name} listeye eklendi`);
         };
 
-        const saveBasket = () => localStorage.setItem('sf_basket_v10', JSON.stringify(basket));
+        const saveBasket = () => localStorage.setItem('sf_basket_prod', JSON.stringify(basket));
 
         const updateBasketUI = () => {
             const count = Object.keys(basket).reduce((acc, k) => acc + basket[k].qty, 0);
@@ -474,12 +473,10 @@
             const totalPriceEl = document.getElementById('order-total-price');
             const clearBtn = document.getElementById('btn-clear-order');
             const keys = Object.keys(basket);
-            
             if (keys.length === 0) {
                 container.innerHTML = ''; totalArea.classList.add('hidden');
                 clearBtn.classList.add('hidden'); emptyState.classList.remove('hidden'); return;
             }
-            
             emptyState.classList.add('hidden'); totalArea.classList.remove('hidden'); clearBtn.classList.remove('hidden');
             let total = 0;
             container.innerHTML = keys.map(id => {
@@ -521,7 +518,6 @@
                 let dbPin = "1234";
                 if (snap.exists()) dbPin = snap.data().pin;
                 else await setDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'settings', 'admin'), { pin: "1234" });
-
                 if (input === dbPin) {
                     isAdmin = true; showToast("Giriş Başarılı");
                     toggleModal('pin-modal', false); navigateTo('admin', 'Yönetici Paneli');
@@ -589,21 +585,22 @@
         window.resetItemForm = () => { editingItemId = null; currentItemImg = null; document.getElementById('f-name').value = ''; document.getElementById('f-price').value = ''; document.getElementById('f-desc').value = ''; document.getElementById('f-preview').classList.add('hidden'); document.getElementById('btn-cancel-item').classList.add('hidden'); };
 
         let clicks = 0;
+        let lastClick = 0;
         document.getElementById('secret-trigger').onclick = () => {
             if (isAdmin) { navigateTo('admin', 'Yönetici'); return; }
+            const now = Date.now();
+            if (now - lastClick > 5000) clicks = 0; // 5 saniye boşlukta sıfırla
+            lastClick = now;
             clicks++; 
             if (clicks >= 10) { 
                 toggleModal('pin-modal', true); 
                 clicks = 0; 
             }
-            setTimeout(() => { if (clicks > 0) clicks = 0; }, 5000); // 5 saniye içinde 10 kez basılmalı
         };
 
         document.getElementById('btn-login').onclick = verifyPin;
-
         init();
     </script>
 </body>
 </html>
-
 
