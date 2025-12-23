@@ -2,356 +2,500 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Canlı Yayın - Özel Yarış Paneli</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>STEAK & FINE DINING</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Inter:wght@400;900&display=swap');
+        :root { --bg-dark: #070a13; --gold: #fbbf24; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: #f1f5f9; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .page { display: none; }
+        .page.active { display: block; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
         
-        :root {
-            --bg-main: #020617;
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
         }
 
-        .light-mode {
-            --bg-main: #f8fafc;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-main);
-            color: white;
-            transition: background-color 0.5s ease;
+        /* Ürün Kartı Stili */
+        .premium-card { 
+            position: relative;
+            height: 340px;
+            border-radius: 28px;
             overflow: hidden;
+            background: #111827;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
         }
 
-        .oswald { font-family: 'Oswald', sans-serif; }
-
-        /* Paneller her zaman koyu kalacak */
-        .glass-panel {
-            background-color: rgba(15, 23, 42, 0.95);
-            border: 1px solid rgba(51, 65, 85, 0.5);
-            backdrop-filter: blur(10px);
+        /* Alt Karartma Gradyanı */
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, 
+                rgba(0, 0, 0, 0.95) 0%, 
+                rgba(0, 0, 0, 0.6) 40%, 
+                transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 22px;
         }
 
-        .flag-row {
-            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        .toast { 
+            position: fixed; 
+            bottom: 30px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: var(--gold); 
+            color: black; 
+            padding: 10px 24px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            z-index: 1000; 
+            display: none; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6); 
+            font-size: 13px;
         }
 
-        .progress-bar {
-            transition: width 0.4s ease-out;
+        .input-dark {
+            background-color: #0f172a;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1rem;
+            padding: 0.9rem;
+            font-size: 0.875rem;
+            color: white;
+            outline: none;
+            width: 100%;
+        }
+        .input-dark:focus { border-color: var(--gold); }
+
+        .basket-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 20px;
+            background-color: var(--gold);
+            color: black;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(251, 191, 36, 0.3);
+            z-index: 40;
+            transition: all 0.3s ease;
+        }
+        .basket-count {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #ef4444;
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 8px;
+            border: 2px solid var(--bg-dark);
         }
 
-        @keyframes pulse-gold {
-            0% { transform: scale(1); filter: brightness(1); border-color: #facc15; }
-            50% { transform: scale(1.02); filter: brightness(1.2); border-color: #ffffff; }
-            100% { transform: scale(1); filter: brightness(1); border-color: #facc15; }
+        .add-mini-btn {
+            background-color: var(--gold);
+            color: black;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
         }
-
-        .winner-anim {
-            animation: pulse-gold 2s infinite;
-            z-index: 20;
-            border-color: #facc15 !important;
-            box-shadow: 0 0 20px rgba(250, 204, 21, 0.3);
-        }
-
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 10px;
-        }
-
-        .bg-gs { background: linear-gradient(90deg, #a50034 50%, #fdb912 50%); }
-        .bg-fb { background: linear-gradient(90deg, #002e5d 50%, #fdb912 50%); }
-        .bg-bjk { background: linear-gradient(90deg, #000000 50%, #ffffff 50%); }
-        .bg-ts { background: linear-gradient(90deg, #7b0031 50%, #1e90ff 50%); }
-        .bg-ks { background: linear-gradient(90deg, #008000 50%, #ffffff 50%); }
-        .bg-custom { background: linear-gradient(90deg, #475569 50%, #64748b 50%); }
-
-        .music-bar {
-            width: 3px;
-            background: #facc15;
-            animation: music-wave 0.8s infinite ease-in-out;
-        }
-        @keyframes music-wave {
-            0%, 100% { height: 4px; }
-            50% { height: 16px; }
-        }
+        .add-mini-btn:active { transform: scale(0.85); }
     </style>
 </head>
-<body class="p-2 md:p-6 h-screen flex items-center justify-center">
+<body class="antialiased min-h-screen flex flex-col">
 
-    <!-- Tema Değiştirme Butonu -->
-    <button onclick="toggleTheme()" class="fixed top-4 right-4 z-50 p-4 rounded-2xl bg-slate-900 text-yellow-400 hover:scale-110 active:scale-95 transition-all shadow-2xl border border-slate-700">
-        <i id="themeIcon" data-lucide="moon" class="w-6 h-6"></i>
-    </button>
+    <div id="toast" class="toast"></div>
 
-    <div class="w-full max-w-4xl">
-        <!-- SEÇİM EKRANI -->
-        <div id="selectionScreen" class="glass-panel p-6 rounded-[2.5rem] shadow-2xl">
-            <h2 class="oswald text-2xl font-bold text-yellow-500 mb-6 uppercase text-center italic tracking-widest">TAKIMLARI VE ŞARKILARI AYARLA</h2>
-            <div id="teamGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-h-[55vh] overflow-y-auto pr-2 custom-scrollbar">
-                <!-- Takım Kartları -->
-            </div>
-            <div class="mt-6 flex flex-col items-center border-t border-slate-800 pt-4">
-                <p id="selectionStatus" class="text-slate-500 font-bold mb-4 uppercase tracking-[0.2em] text-[10px]">3 TAKIM SEÇİNİZ (0/3)</p>
-                <button id="startSelectionBtn" onclick="confirmSelection()" disabled class="bg-slate-800 text-slate-600 px-10 py-3 rounded-2xl font-black uppercase shadow-xl transition-all text-sm">
-                    YARIŞI BAŞLAT
-                </button>
-            </div>
+    <!-- Sepet Butonu -->
+    <div id="floating-basket" class="basket-btn active:scale-90 transition-transform" onclick="navigateTo('order', 'Sipariş Listem')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span id="order-badge" class="basket-count hidden">0</span>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-[#070a13]/85 border-b border-white/5 backdrop-blur-xl h-16 flex items-center px-6">
+        <div class="flex-1">
+            <button id="btn-back" onclick="navigateTo('home')" class="hidden p-2 -ml-2 text-amber-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
         </div>
+        <div class="flex-[4] text-center">
+            <h2 id="header-title" class="text-[11px] font-bold tracking-[0.4em] uppercase font-serif text-amber-500">STEAK & FINE</h2>
+        </div>
+        <div class="flex-1 flex justify-end">
+            <div id="status-dot" class="w-2 h-2 rounded-full bg-red-500"></div>
+        </div>
+    </header>
 
-        <!-- YARIŞ EKRANI -->
-        <div id="raceArea" class="hidden space-y-4">
-            <!-- LİDERLİK KOLTUĞU -->
-            <div class="relative glass-panel p-5 rounded-[2.5rem] shadow-2xl flex items-center justify-between border-b-yellow-500/50">
-                <div class="flex items-center gap-4">
-                    <div id="leaderMusicAnim" class="flex items-end gap-1 h-6 hidden">
-                        <div class="music-bar" style="animation-delay: 0.1s"></div>
-                        <div class="music-bar" style="animation-delay: 0.2s"></div>
-                        <div class="music-bar" style="animation-delay: 0.3s"></div>
-                    </div>
-                    <i id="crownIcon" data-lucide="crown" class="text-yellow-500 w-10 h-10 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]"></i>
-                    <div>
-                        <p class="text-[10px] uppercase tracking-[0.4em] text-yellow-500 font-black opacity-90">LİDERLİK KOLTUĞU</p>
-                        <h2 id="currentLeaderName" class="oswald text-4xl font-bold text-white uppercase italic leading-none tracking-tighter">BEKLENİYOR</h2>
+    <main class="flex-1">
+        <!-- Ana Menü -->
+        <section id="page-home" class="page active p-6 space-y-5">
+            <div class="text-center py-10">
+                <p class="text-amber-500 text-[10px] font-bold uppercase tracking-[0.6em] mb-2">Gastronomi Sanatı</p>
+                <h1 class="text-4xl font-bold italic font-serif text-white">Menü</h1>
+            </div>
+            <div id="category-grid" class="grid grid-cols-1 gap-5"></div>
+        </section>
+
+        <!-- Kategori İçeriği -->
+        <section id="page-category" class="page p-5 space-y-5">
+            <div id="items-list" class="space-y-6"></div>
+        </section>
+
+        <!-- Sipariş Özeti -->
+        <section id="page-order" class="page p-6 space-y-6">
+            <div class="bg-white/5 border border-white/10 rounded-[2rem] p-6 shadow-2xl">
+                <h3 class="text-amber-500 font-bold uppercase tracking-widest text-[9px] mb-6 text-center italic">Siparişinizi Garsona Gösterin</h3>
+                <div id="order-items-container" class="space-y-5"></div>
+                <div id="order-total-area" class="mt-10 pt-6 border-t border-white/10 hidden">
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Toplam Tahmini</span>
+                        <span id="order-total-price" class="text-2xl font-serif font-bold text-amber-500">0₺</span>
                     </div>
                 </div>
+            </div>
+            <div id="order-empty-state" class="text-center py-24 text-slate-600 italic text-sm">Listeniz boş.</div>
+            <button id="btn-clear-order" onclick="clearBasket()" class="hidden w-full bg-white/5 text-slate-600 p-4 rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em]">Listeyi Temizle</button>
+        </section>
 
+        <!-- Yönetici Paneli -->
+        <section id="page-admin" class="page p-6 space-y-10">
+            <div class="bg-amber-500/5 border border-amber-500/10 p-6 rounded-[2rem]">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-amber-500 mb-4 text-center">PIN Ayarı</h3>
                 <div class="flex gap-2">
-                    <button onclick="backToSelection()" class="p-3 bg-slate-800 hover:bg-blue-600 text-blue-400 hover:text-white rounded-xl transition-all active:scale-90 border border-white/5">
-                        <i data-lucide="settings-2" class="w-6 h-6"></i>
-                    </button>
-                    <button onclick="resetScores()" class="p-3 bg-slate-800 hover:bg-red-600 text-red-400 hover:text-white rounded-xl transition-all active:scale-90 border border-white/5">
-                        <i data-lucide="refresh-cw" class="w-6 h-6"></i>
-                    </button>
+                    <input id="admin-new-pin" type="text" placeholder="Yeni PIN" class="input-dark text-center tracking-[0.5em]">
+                    <button onclick="updateAdminPin()" class="bg-amber-500 text-black px-6 rounded-xl font-bold text-xs">GÜNCELLE</button>
                 </div>
             </div>
 
-            <div id="leaderboard" class="space-y-4"></div>
+            <div class="bg-white/5 border border-white/10 p-6 rounded-[2rem]">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-amber-500 mb-6 text-center">Kategori Yönetimi</h3>
+                <div class="space-y-4">
+                    <input id="c-name" type="text" placeholder="Kategori İsmi" class="input-dark">
+                    <div class="flex items-center gap-3">
+                        <label for="c-file" class="flex-1 bg-white/5 border border-dashed border-white/10 p-4 rounded-xl text-center cursor-pointer text-[11px] text-slate-500">
+                            Görsel Seç
+                            <input id="c-file" type="file" accept="image/*" class="hidden">
+                        </label>
+                        <img id="c-preview" class="w-12 h-12 rounded-xl object-cover hidden border border-white/10">
+                    </div>
+                    <button id="btn-save-cat" class="w-full bg-amber-500 text-black font-black p-4 rounded-xl shadow-lg">KATEGORİ EKLE/GÜNCELLE</button>
+                </div>
+                <div id="admin-cat-list" class="mt-8 space-y-2 border-t border-white/5 pt-6"></div>
+            </div>
+
+            <div id="admin-form-container" class="bg-white/5 border border-white/10 p-6 rounded-[2rem]">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-amber-500 mb-6 text-center">Ürün Yönetimi</h3>
+                <div class="space-y-4">
+                    <select id="f-cat" class="input-dark appearance-none"></select>
+                    <input id="f-name" type="text" placeholder="Ürün İsmi" class="input-dark">
+                    <input id="f-price" type="number" placeholder="Fiyat (₺)" class="input-dark">
+                    <div class="flex items-center gap-3">
+                        <label for="f-file" class="flex-1 bg-white/5 border border-dashed border-white/10 p-4 rounded-xl text-center cursor-pointer text-[11px] text-slate-500">
+                            Ürün Görseli
+                            <input id="f-file" type="file" accept="image/*" class="hidden">
+                        </label>
+                        <img id="f-preview" class="w-12 h-12 rounded-xl object-cover hidden border border-white/10">
+                    </div>
+                    <textarea id="f-desc" placeholder="Açıklama" class="input-dark h-24 resize-none"></textarea>
+                    <button id="btn-save-item" class="w-full bg-amber-500 text-black font-black p-4 rounded-xl shadow-lg">ÜRÜNÜ KAYDET</button>
+                    <button id="btn-cancel-item" onclick="resetItemForm()" class="hidden w-full bg-white/10 text-white p-3 rounded-xl">İPTAL</button>
+                </div>
+                <div id="admin-item-list" class="mt-8 space-y-2 border-t border-white/5 pt-6"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-16 text-center">
+        <button id="secret-trigger" class="text-[10px] text-slate-800 uppercase tracking-[0.8em] font-bold select-none outline-none">
+            ESTABLISHED 2024
+        </button>
+    </footer>
+
+    <!-- PIN Modal -->
+    <div id="pin-modal" class="fixed inset-0 z-[100] bg-black/98 backdrop-blur-2xl hidden items-center justify-center p-8">
+        <div class="bg-slate-900 border border-white/10 p-10 rounded-[2.5rem] w-full max-w-sm text-center shadow-2xl">
+            <h3 class="text-2xl font-bold mb-8 font-serif text-white italic">Kimlik Doğrulama</h3>
+            <input id="pin-input" type="password" inputmode="numeric" placeholder="••••" class="w-full bg-black border border-white/10 rounded-3xl p-6 text-center text-4xl tracking-[0.6em] outline-none text-amber-500 focus:border-amber-500 mb-8 shadow-inner">
+            <div class="flex gap-4">
+                <button onclick="toggleModal('pin-modal', false)" class="flex-1 py-4 text-xs text-slate-500 font-bold uppercase tracking-widest text-white">İPTAL</button>
+                <button id="btn-login" class="flex-1 bg-amber-500 text-black font-bold py-4 rounded-2xl">GİRİŞ</button>
+            </div>
         </div>
     </div>
 
-    <!-- Gizli Girişler -->
-    <input type="file" id="logoInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
-    <input type="file" id="musicInput" accept="audio/*" class="hidden" onchange="handleMusicSelect(event)">
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc, updateDoc, serverTimestamp, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    <script>
-        let isDarkMode = true;
-        let allTeams = [
-            { id: 0, name: 'Galatasaray', logo: 'https://upload.wikimedia.org/wikipedia/commons/3/37/Galatasaray_Star_Logo.png', color: 'bg-gs', audioSrc: null },
-            { id: 1, name: 'Fenerbahçe', logo: 'https://upload.wikimedia.org/wikipedia/tr/e/ed/Fenerbah%C3%A7e_SK_2.png', color: 'bg-fb', audioSrc: null },
-            { id: 2, name: 'Beşiktaş', logo: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Logo_of_Be%C5%9Fikta%C5%9F_JK.svg', color: 'bg-bjk', audioSrc: null },
-            { id: 3, name: 'Trabzonspor', logo: 'https://upload.wikimedia.org/wikipedia/tr/b/b1/Trabzonspor_logo.png', color: 'bg-ts', audioSrc: null },
-            { id: 4, name: 'Konyaspor', logo: 'https://upload.wikimedia.org/wikipedia/tr/4/41/Konyaspor_1922.png', color: 'bg-ks', audioSrc: null },
-            { id: 5, name: 'Özel Takım 1', logo: '', color: 'bg-custom', audioSrc: null },
-            { id: 6, name: 'Özel Takım 2', logo: '', color: 'bg-custom', audioSrc: null },
-            { id: 7, name: 'Özel Takım 3', logo: '', color: 'bg-custom', audioSrc: null }
-        ];
+        const firebaseConfig = {
+            apiKey: "AIzaSyA9zGSiGyQIVhQOwsXawsWL7Bn8fSp8ikQ",
+            authDomain: "menu-c4cae.firebaseapp.com",
+            projectId: "menu-c4cae",
+            storageBucket: "menu-c4cae.firebasestorage.app",
+            messagingSenderId: "655112903122",
+            appId: "1:655112903122:web:47b7782e0dd22d45ca900b"
+        };
 
-        let selectedTeams = [];
-        let racingTeams = [];
-        let currentTargetId = null;
-        let activeAudio = null;
-        let activeLeaderId = null;
+        const dbAppId = "steak-production-v11";
+        let db, auth, activeUser;
+        let menuItems = [], categories = [];
+        let isAdmin = false, activeCatId = null, currentItemImg = null, currentCatImg = null, editingItemId = null, editingCatId = null;
+        let basket = JSON.parse(localStorage.getItem('sf_basket_final') || '{}');
 
-        function toggleTheme() {
-            isDarkMode = !isDarkMode;
-            document.body.classList.toggle('light-mode', !isDarkMode);
-            const icon = document.getElementById('themeIcon');
-            icon.setAttribute('data-lucide', isDarkMode ? 'moon' : 'sun');
-            lucide.createIcons();
-        }
+        const showToast = (msg) => {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        };
 
-        function initSelection() {
-            const grid = document.getElementById('teamGrid');
-            grid.innerHTML = '';
-            allTeams.forEach(team => {
-                const isSelected = selectedTeams.some(t => t.id === team.id);
-                const hasMusic = team.audioSrc !== null;
-                const card = document.createElement('div');
-                card.className = `bg-slate-900/60 p-4 rounded-2xl flex flex-col items-center gap-3 border-2 transition-all group relative ${isSelected ? 'border-yellow-400 bg-slate-800' : 'border-slate-800/50 hover:border-slate-600'}`;
-                
-                const displayLogo = team.logo || 'https://flagcdn.com/w160/tr.png';
-                
-                card.innerHTML = `
-                    <div class="w-16 h-16 flex items-center justify-center bg-white rounded-xl p-2 shadow-inner overflow-hidden cursor-pointer" onclick="toggleTeam(${team.id})">
-                        <img src="${displayLogo}" class="w-full h-full object-contain pointer-events-none">
-                    </div>
-                    <div class="flex flex-col items-center w-full gap-2">
-                        <input type="text" value="${team.name}" 
-                               oninput="updateTeamName(${team.id}, this.value)"
-                               placeholder="İsim Yaz..."
-                               class="oswald font-bold text-[10px] uppercase bg-slate-950/50 border border-slate-700 rounded-lg px-2 py-1 w-full text-center outline-none focus:border-yellow-500 transition-colors text-white">
-                        
-                        <div class="grid grid-cols-2 gap-1 w-full">
-                            <button onclick="triggerFileInput(${team.id})" class="text-[7px] bg-blue-500/20 text-blue-300 hover:bg-blue-600 hover:text-white px-1 py-1.5 rounded-lg font-black uppercase flex items-center justify-center gap-1 transition-all">
-                                <i data-lucide="image" class="w-2.5 h-2.5"></i> Logo
-                            </button>
-                            <button onclick="triggerMusicInput(${team.id})" class="text-[7px] ${hasMusic ? 'bg-green-600 text-white' : 'bg-slate-700 text-slate-400'} hover:bg-green-500 hover:text-white px-1 py-1.5 rounded-lg font-black uppercase flex items-center justify-center gap-1 transition-all">
-                                <i data-lucide="music" class="w-2.5 h-2.5"></i> Şarkı
-                            </button>
-                        </div>
-                        <button onclick="toggleTeam(${team.id})" class="w-full py-1 rounded-lg border border-slate-700 hover:bg-yellow-500 hover:text-black transition-colors flex justify-center">
-                            <i data-lucide="${isSelected ? 'minus' : 'plus'}" class="w-3 h-3"></i>
-                        </button>
-                    </div>
-                    ${isSelected ? '<div class="absolute -top-2 -right-2 bg-yellow-400 rounded-full p-1 shadow-lg"><i data-lucide="check" class="w-3 h-3 text-black"></i></div>' : ''}
-                `;
-                grid.appendChild(card);
-            });
-            lucide.createIcons();
-        }
+        const toggleModal = (id, show) => document.getElementById(id).style.display = show ? 'flex' : 'none';
 
-        function triggerFileInput(id) { currentTargetId = id; document.getElementById('logoInput').click(); }
-        function triggerMusicInput(id) { currentTargetId = id; document.getElementById('musicInput').click(); }
-
-        function handleFileSelect(event) {
-            const file = event.target.files[0];
-            if (file) {
+        const processImage = (file) => {
+            return new Promise((resolve) => {
                 const reader = new FileReader();
-                reader.onload = (e) => {
-                    const team = allTeams.find(t => t.id === currentTargetId);
-                    team.logo = e.target.result;
-                    initSelection();
-                };
                 reader.readAsDataURL(file);
-            }
-        }
-
-        function handleMusicSelect(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const url = URL.createObjectURL(file);
-                const team = allTeams.find(t => t.id === currentTargetId);
-                team.audioSrc = url;
-                initSelection();
-            }
-        }
-
-        function updateTeamName(id, name) { 
-            const team = allTeams.find(t => t.id === id);
-            if (team) team.name = name;
-            updateSelectionUI();
-        }
-
-        function toggleTeam(id) {
-            const index = selectedTeams.findIndex(t => t.id === id);
-            if (index > -1) selectedTeams.splice(index, 1);
-            else if (selectedTeams.length < 3) selectedTeams.push(allTeams.find(t => t.id === id));
-            updateSelectionUI();
-            initSelection();
-        }
-
-        function updateSelectionUI() {
-            const count = selectedTeams.length;
-            document.getElementById('selectionStatus').innerText = `${count}/3 TAKIM SEÇİLDİ`;
-            const btn = document.getElementById('startSelectionBtn');
-            btn.disabled = count !== 3;
-            btn.className = count === 3 ? "bg-yellow-500 text-black px-12 py-4 rounded-2xl font-black uppercase shadow-xl hover:scale-105 active:scale-95 cursor-pointer text-sm" : "bg-slate-800 text-slate-600 px-10 py-3 rounded-2xl font-black uppercase opacity-50 cursor-not-allowed text-sm";
-        }
-
-        function confirmSelection() {
-            racingTeams = selectedTeams.map(t => ({ ...t, coins: 0 }));
-            document.getElementById('selectionScreen').classList.add('hidden');
-            document.getElementById('raceArea').classList.remove('hidden');
-            renderLeaderboard();
-        }
-
-        function backToSelection() {
-            if (activeAudio) activeAudio.pause();
-            document.getElementById('selectionScreen').classList.remove('hidden');
-            document.getElementById('raceArea').classList.add('hidden');
-            initSelection();
-        }
-
-        function renderLeaderboard() {
-            const container = document.getElementById('leaderboard');
-            const sorted = [...racingTeams].sort((a, b) => b.coins - a.coins);
-            const maxCoins = Math.max(...racingTeams.map(t => t.coins), 1);
-            
-            const leader = sorted[0];
-            const leaderNameEl = document.getElementById('currentLeaderName');
-            
-            if (leader.coins > 0) {
-                leaderNameEl.innerText = leader.name;
-                handleLeaderMusic(leader);
-            } else {
-                leaderNameEl.innerText = "YARIŞ BEKLENİYOR";
-            }
-
-            container.innerHTML = '';
-            sorted.forEach((team, index) => {
-                const width = (team.coins / (maxCoins * 1.1)) * 100;
-                const isWinner = index === 0 && team.coins > 0;
-                const originalIndex = racingTeams.findIndex(t => t.id === team.id);
-
-                const row = document.createElement('div');
-                row.className = `flag-row glass-panel rounded-[2.5rem] p-4 flex items-center gap-4 border-2 transition-all ${isWinner ? 'winner-anim' : 'border-slate-800/40'}`;
-                
-                row.innerHTML = `
-                    <div class="oswald w-8 font-bold text-slate-500 text-2xl italic">#${index + 1}</div>
-                    <div class="w-16 h-16 bg-white rounded-2xl p-2 shadow-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
-                         <img src="${team.logo || 'https://flagcdn.com/w160/tr.png'}" class="w-full h-full object-contain">
-                    </div>
-                    <div class="flex-grow min-w-0">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="oswald font-bold text-xl truncate uppercase italic tracking-tight text-white">${team.name}</span>
-                            <span class="font-black text-yellow-500 text-xl tabular-nums">${team.coins.toLocaleString()}</span>
-                        </div>
-                        <div class="w-full bg-slate-950/50 rounded-full h-5 p-1 shadow-inner border border-white/5 overflow-hidden">
-                            <div class="progress-bar h-full ${team.color} rounded-full" style="width: ${width}%"></div>
-                        </div>
-                    </div>
-                    <div class="flex flex-row gap-1">
-                        <button onclick="addCoin(${originalIndex}, 1)" class="bg-slate-800 hover:bg-slate-700 w-11 h-11 rounded-xl text-[10px] font-black transition-all border border-white/5 text-white">+1</button>
-                        <button onclick="addCoin(${originalIndex}, 10)" class="bg-slate-800 hover:bg-slate-700 w-11 h-11 rounded-xl text-[10px] font-black transition-all border border-white/5 text-white">+10</button>
-                        <button onclick="addCoin(${originalIndex}, 100)" class="bg-yellow-500 hover:bg-yellow-400 text-black w-11 h-11 rounded-xl text-[10px] font-black transition-all shadow-lg">+100</button>
-                    </div>
-                `;
-                container.appendChild(row);
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX = 800; let w = img.width, h = img.height;
+                        if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } } 
+                        else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+                        canvas.width = w; canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.6));
+                    };
+                };
             });
-            lucide.createIcons();
-        }
+        };
 
-        function handleLeaderMusic(leader) {
-            const musicAnim = document.getElementById('leaderMusicAnim');
-            const crownIcon = document.getElementById('crownIcon');
+        const init = async () => {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                const cred = await signInAnonymously(auth);
+                activeUser = cred.user;
+                document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]";
 
-            if (activeLeaderId !== leader.id) {
-                activeLeaderId = leader.id;
-                if (activeAudio) activeAudio.pause();
+                onSnapshot(collection(db, 'artifacts', dbAppId, 'public', 'data', 'categories'), (snap) => {
+                    categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderCategories(); updateDropdowns();
+                });
 
-                if (leader.audioSrc) {
-                    activeAudio = new Audio(leader.audioSrc);
-                    activeAudio.loop = true;
-                    activeAudio.play().catch(() => console.log("Müzik için etkileşim gerekiyor"));
-                    musicAnim.classList.remove('hidden');
-                    crownIcon.classList.add('hidden');
-                } else {
-                    musicAnim.classList.add('hidden');
-                    crownIcon.classList.remove('hidden');
-                }
+                onSnapshot(collection(db, 'artifacts', dbAppId, 'public', 'data', 'menuItems'), (snap) => {
+                    menuItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderAll();
+                });
+                updateBasketUI();
+            } catch (err) { console.error(err); }
+        };
+
+        document.getElementById('f-file').onchange = async (e) => {
+            if (!e.target.files[0]) return;
+            currentItemImg = await processImage(e.target.files[0]);
+            document.getElementById('f-preview').src = currentItemImg;
+            document.getElementById('f-preview').classList.remove('hidden');
+        };
+
+        document.getElementById('c-file').onchange = async (e) => {
+            if (!e.target.files[0]) return;
+            currentCatImg = await processImage(e.target.files[0]);
+            document.getElementById('c-preview').src = currentCatImg;
+            document.getElementById('c-preview').classList.remove('hidden');
+        };
+
+        window.navigateTo = (pageId, title = "STEAK & FINE") => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            document.getElementById('header-title').innerText = title.toUpperCase();
+            document.getElementById('btn-back').style.display = pageId === 'home' ? 'none' : 'block';
+            if (pageId === 'order') renderOrderPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const renderCategories = () => {
+            const grid = document.getElementById('category-grid');
+            if (grid) {
+                grid.innerHTML = categories.map(cat => `
+                    <div onclick="openCategory('${cat.id}', '${cat.name}')" class="relative h-48 rounded-[2.2rem] overflow-hidden border border-white/5 active:scale-95 transition-all cursor-pointer shadow-xl">
+                        <img src="${cat.img || 'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=600'}" class="w-full h-full object-cover opacity-60">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 flex flex-col justify-end p-8 text-white">
+                            <h3 class="text-2xl font-bold font-serif italic">${cat.name}</h3>
+                            <div class="w-10 h-1 bg-amber-500 mt-2 rounded-full"></div>
+                        </div>
+                    </div>
+                `).join('');
             }
-        }
+            const adminCatList = document.getElementById('admin-cat-list');
+            if (adminCatList) {
+                adminCatList.innerHTML = categories.map(cat => `
+                    <div class="flex items-center justify-between bg-white/5 p-3 rounded-2xl border border-white/5">
+                        <div class="flex items-center gap-3"><img src="${cat.img}" class="w-9 h-9 rounded-lg object-cover"><span class="text-xs font-bold text-slate-300">${cat.name}</span></div>
+                        <div class="flex gap-1">
+                            <button onclick="window.editCategory('${cat.id}')" class="text-amber-500 p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                            <button onclick="window.deleteCategory('${cat.id}')" class="text-red-500 p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
 
-        function addCoin(index, amount) {
-            racingTeams[index].coins += amount;
-            renderLeaderboard();
-        }
+        const updateDropdowns = () => {
+            const sel = document.getElementById('f-cat');
+            if (sel) sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        };
 
-        function resetScores() {
-            if (activeAudio) { activeAudio.pause(); activeAudio = null; }
-            activeLeaderId = null;
-            racingTeams.forEach(t => t.coins = 0);
-            document.getElementById('leaderMusicAnim').classList.add('hidden');
-            document.getElementById('crownIcon').classList.remove('hidden');
-            renderLeaderboard();
-        }
+        const renderAll = () => {
+            if (document.getElementById('page-category').classList.contains('active')) renderCategoryDetail();
+            const list = document.getElementById('admin-item-list');
+            if (list) {
+                list.innerHTML = menuItems.map(item => `
+                    <div class="flex items-center justify-between bg-white/5 p-3 rounded-2xl border border-white/5">
+                        <div class="flex items-center gap-3"><img src="${item.imgData}" class="w-9 h-9 rounded-lg object-cover"><div class="flex flex-col"><span class="text-[11px] font-bold text-slate-200">${item.name}</span><span class="text-[9px] text-amber-500">${item.price}₺</span></div></div>
+                        <div class="flex gap-1">
+                            <button onclick="window.editItem('${item.id}')" class="text-amber-500 p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                            <button onclick="window.deleteItem('${item.id}')" class="text-red-500 p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
 
-        initSelection();
+        window.openCategory = (id, name) => { activeCatId = id; navigateTo('category', name); renderCategoryDetail(); };
+
+        const renderCategoryDetail = () => {
+            const list = document.getElementById('items-list');
+            const filtered = menuItems.filter(i => i.category === activeCatId);
+            list.innerHTML = filtered.length ? filtered.map(item => `
+                <div class="premium-card">
+                    <img src="${item.imgData || 'https://images.unsplash.com/photo-1546241072-48010ad28c2c?q=80&w=600'}" class="w-full h-full object-cover">
+                    <div class="card-overlay">
+                        <div class="flex justify-between items-end gap-3 mb-1">
+                            <div class="flex-1 text-white"><h3 class="text-2xl font-bold font-serif leading-tight">${item.name}</h3><p class="text-slate-300 text-[11px] max-w-[85%] mt-1">${item.desc || ''}</p></div>
+                            <div class="flex flex-col items-end gap-4"><span class="text-amber-500 font-serif font-bold text-2xl">₺${item.price}</span><button onclick="addToBasket('${item.id}')" class="add-mini-btn active:scale-75"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('') : '<div class="py-24 text-center text-slate-600 italic text-sm text-white">Hazırlanıyor...</div>';
+        };
+
+        window.addToBasket = (itemId) => {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+            if (!basket[itemId]) basket[itemId] = { id: itemId, name: item.name, price: item.price, qty: 1 };
+            else basket[itemId].qty += 1;
+            saveBasket(); updateBasketUI(); showToast(`${item.name} eklendi`);
+        };
+
+        const saveBasket = () => localStorage.setItem('sf_basket_final', JSON.stringify(basket));
+        const updateBasketUI = () => {
+            const count = Object.keys(basket).reduce((acc, k) => acc + basket[k].qty, 0);
+            const badge = document.getElementById('order-badge');
+            if (count > 0) { badge.innerText = count; badge.classList.remove('hidden'); }
+            else badge.classList.add('hidden');
+        };
+
+        window.updateQty = (id, delta) => {
+            if (!basket[id]) return; basket[id].qty += delta;
+            if (basket[id].qty <= 0) delete basket[id];
+            saveBasket(); updateBasketUI(); renderOrderPage();
+        };
+
+        window.clearBasket = () => { if (confirm("Temizlensin mi?")) { basket = {}; saveBasket(); updateBasketUI(); renderOrderPage(); } };
+
+        const renderOrderPage = () => {
+            const container = document.getElementById('order-items-container');
+            const totalArea = document.getElementById('order-total-area');
+            const emptyState = document.getElementById('order-empty-state');
+            const totalPriceEl = document.getElementById('order-total-price');
+            const clearBtn = document.getElementById('btn-clear-order');
+            const keys = Object.keys(basket);
+            if (keys.length === 0) { container.innerHTML = ''; totalArea.classList.add('hidden'); clearBtn.classList.add('hidden'); emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden'); totalArea.classList.remove('hidden'); clearBtn.classList.remove('hidden');
+            let total = 0;
+            container.innerHTML = keys.map(id => {
+                const row = basket[id]; const sub = row.price * row.qty; total += sub;
+                return `<div class="flex items-center justify-between border-b border-white/5 pb-4 text-white"><div class="flex-1 pr-4"><h4 class="font-bold text-[13px]">${row.name}</h4><p class="text-amber-500 font-serif text-[11px]">${row.price}₺ x ${row.qty}</p></div><div class="flex items-center gap-4"><div class="flex items-center bg-white/5 rounded-xl p-1 px-3 border border-white/10"><button onclick="updateQty('${id}', -1)">-</button><span class="px-3 font-bold text-xs">${row.qty}</span><button onclick="updateQty('${id}', 1)" class="text-amber-500">+</button></div><span class="font-serif font-bold text-xs text-right">${sub}₺</span></div></div>`;
+            }).join('');
+            totalPriceEl.innerText = `${total}₺`;
+        };
+
+        window.updateAdminPin = async () => {
+            const newPin = document.getElementById('admin-new-pin').value;
+            if (!newPin || newPin.length < 4) return showToast("En az 4 hane!");
+            try { await setDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'settings', 'admin'), { pin: newPin }); showToast("PIN Güncellendi!"); } catch (err) { showToast("Hata!"); }
+        };
+
+        const verifyPin = async () => {
+            const input = document.getElementById('pin-input').value;
+            try {
+                const snap = await getDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'settings', 'admin'));
+                let dbPin = snap.exists() ? snap.data().pin : "1234";
+                if (!snap.exists()) await setDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'settings', 'admin'), { pin: "1234" });
+                if (input === dbPin) { isAdmin = true; toggleModal('pin-modal', false); navigateTo('admin', 'Yönetici Paneli'); }
+                else { showToast("Hatalı PIN!"); document.getElementById('pin-input').value = ''; }
+            } catch (err) { console.error(err); }
+        };
+
+        document.getElementById('btn-save-cat').onclick = async () => {
+            if (!isAdmin) return; const name = document.getElementById('c-name').value;
+            if (!name || (!currentCatImg && !editingCatId)) return showToast("Eksik!");
+            try {
+                if (editingCatId) await updateDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'categories', editingCatId), { name, ...(currentCatImg && { img: currentCatImg }) });
+                else await addDoc(collection(db, 'artifacts', dbAppId, 'public', 'data', 'categories'), { name, img: currentCatImg });
+                resetCatForm(); showToast("Tamam!");
+            } catch (err) { showToast("Hata!"); }
+        };
+
+        window.deleteCategory = async (id) => { if (isAdmin && confirm("Sil?")) await deleteDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'categories', id)); };
+        window.editCategory = (id) => { const cat = categories.find(c => c.id === id); editingCatId = id; document.getElementById('c-name').value = cat.name; document.getElementById('c-preview').src = cat.img; document.getElementById('c-preview').classList.remove('hidden'); };
+
+        document.getElementById('btn-save-item').onclick = async () => {
+            if (!isAdmin) return; const n = document.getElementById('f-name').value, p = document.getElementById('f-price').value, c = document.getElementById('f-cat').value, d = document.getElementById('f-desc').value;
+            if (!n || !p) return showToast("Eksik!");
+            try {
+                const data = { name: n, price: parseFloat(p), category: c, desc: d, updatedAt: serverTimestamp() };
+                if (currentItemImg) data.imgData = currentItemImg;
+                if (editingItemId) await updateDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'menuItems', editingItemId), data);
+                else { if (!currentItemImg) return showToast("Resim!"); await addDoc(collection(db, 'artifacts', dbAppId, 'public', 'data', 'menuItems'), data); }
+                resetItemForm(); showToast("Tamam!");
+            } catch (err) { showToast("Hata!"); }
+        };
+
+        window.deleteItem = async (id) => { if (isAdmin && confirm("Sil?")) await deleteDoc(doc(db, 'artifacts', dbAppId, 'public', 'data', 'menuItems', id)); };
+        window.editItem = (id) => { const item = menuItems.find(i => i.id === id); editingItemId = id; document.getElementById('f-name').value = item.name; document.getElementById('f-price').value = item.price; document.getElementById('f-cat').value = item.category; document.getElementById('f-desc').value = item.desc; document.getElementById('f-preview').src = item.imgData; document.getElementById('f-preview').classList.remove('hidden'); document.getElementById('btn-cancel-item').classList.remove('hidden'); };
+
+        window.resetCatForm = () => { editingCatId = null; currentCatImg = null; document.getElementById('c-name').value = ''; document.getElementById('c-preview').classList.add('hidden'); };
+        window.resetItemForm = () => { editingItemId = null; currentItemImg = null; document.getElementById('f-name').value = ''; document.getElementById('f-price').value = ''; document.getElementById('f-desc').value = ''; document.getElementById('f-preview').classList.add('hidden'); document.getElementById('btn-cancel-item').classList.add('hidden'); };
+
+        let clicks = 0, lastClick = 0;
+        document.getElementById('secret-trigger').onclick = () => {
+            if (isAdmin) { navigateTo('admin', 'Yönetici'); return; }
+            const now = Date.now(); if (now - lastClick > 5000) clicks = 0;
+            lastClick = now; clicks++; if (clicks >= 10) { toggleModal('pin-modal', true); clicks = 0; }
+        };
+        document.getElementById('btn-login').onclick = verifyPin;
+        init();
     </script>
 </body>
 </html>
+
